@@ -1,0 +1,15 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      arbedgeApiKey:
+        type: string
+        default: ""
+        description: Optional ArbEdge API key from https://getarbedge.com/account (leave empty for public preview mode).
+  commandFunction: |-
+    (config) => ({
+      command: "uvx",
+      args: ["--from", "git+https://github.com/bxcandrew/arbedge-mcp.git", "arbedge-mcp"],
+      env: config.arbedgeApiKey ? { ARBEDGE_API_KEY: config.arbedgeApiKey } : {}
+    })

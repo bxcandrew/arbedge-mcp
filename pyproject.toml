@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arbedge-mcp"
+version = "0.1.0"
+description = "Official MCP server, CLI, and Python SDK for Kalshi <-> Polymarket US (CFTC) & Global prediction-market arbitrage, fee math, whale flow, and SHA-256 rule verification via ArbEdge."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "ArbEdge", email = "support@getarbedge.com"},
+]
+keywords = [
+    "kalshi",
+    "polymarket",
+    "polymarket-us",
+    "prediction-markets",
+    "arbitrage",
+    "mcp",
+    "model-context-protocol",
+    "cftc",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "httpx>=0.27.0",
+    "mcp>=1.2.0",
+]
+
+[project.urls]
+Homepage = "https://getarbedge.com"
+Documentation = "https://getarbedge.com/developers"
+"CFTC US Feed" = "https://getarbedge.com/us-regulated"
+Repository = "https://github.com/bxcandrew/arbedge-mcp"
+
+[project.scripts]
+arbedge-mcp = "arbedge_mcp.server:main"
+arbedge = "arbedge_mcp.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
