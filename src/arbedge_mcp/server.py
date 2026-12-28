@@ -5,12 +5,15 @@ from __future__ import annotations
 import json
 from typing import Literal
 
-from mcp.server.fastmcp import FastMCP
+try:
+    from mcp.server.mcpserver import MCPServer as _MCPServer
+except ImportError:  # pragma: no cover - mcp 1.x compatibility
+    from mcp.server.fastmcp import FastMCP as _MCPServer  # type: ignore[assignment]
 
 from arbedge_mcp.client import SIGNUP_URL, ArbEdgeClient
 from arbedge_mcp.fees import PolyUsFeeTier, PolyVenue, compute_cross_venue_arb
 
-mcp = FastMCP("arbedge")
+mcp = _MCPServer("arbedge")
 _client = ArbEdgeClient()
 
 
@@ -70,6 +73,71 @@ async def scan_us_regulated_spreads(
             "items": items,
         }
     )
+
+
+@mcp.tool()
+async def scan_us_4venue_spreads(
+    category: str | None = None,
+    venue: Literal["kalshi", "polymarket_us", "novig", "cdna"] | None = None,
+    fee_tier: PolyUsFeeTier = "api_std",
+    only_positive: bool = False,
+    limit: int = 20,
+) -> str:
+    """Scan live 4-venue CFTC US spreads across Kalshi, Polymarket US, Novig, and Crypto.com CDNA.
+
+    Args:
+        category: Optional category filter (e.g. 'nfl', 'nba', 'nhl', 'cfb', 'cbb', 'epl', 'weather').
+        venue: Optional venue filter ('kalshi', 'polymarket_us', 'novig', or 'cdna').
+        fee_tier: Polymarket US fee schedule: 'api_std' (0.0695), 'api_promo' (70% rebate),
+            or 'retail' (0.11).
+        only_positive: If True, return only fee-positive arbitrage markets.
+        limit: Number of canonical markets to return (up to 25 unauthenticated, 500 with API key).
+    """
+    data = await _client.aget_us_v2_spreads(
+        category=category,
+        venue=venue,
+        fee_tier=fee_tier,
+        only_positive=only_positive,
+        limit=max(1, min(limit, 500)),
+    )
+    items = []
+    for it in data.get("items") or []:
+        best_arb = it.get("best_arb") or {}
+        legs = best_arb.get("legs") or []
+        items.append(
+            {
+                "event_title": it.get("event_title"),
+                "category": it.get("category"),
+                "venues_quoted": it.get("venues_quoted") or [],
+                "best_yes_venue": it.get("best_yes_venue"),
+                "best_yes_ask": it.get("best_yes_ask"),
+                "best_no_venue": it.get("best_no_venue"),
+                "best_no_ask": it.get("best_no_ask"),
+                "best_exec_cheaper_venue": it.get("best_exec_cheaper_venue"),
+                "best_exec_savings_cents": it.get("best_exec_savings_cents"),
+                "best_arb_venues": [leg.get("venue") for leg in legs if isinstance(leg, dict)],
+                "best_arb_combined_ask": best_arb.get("combined_ask"),
+                "best_arb_net_edge_cents": best_arb.get("net_edge_cents"),
+                "best_arb_net_roi_pct": best_arb.get("net_roi_pct"),
+                "rule_status": best_arb.get("rule_status"),
+                "executable": best_arb.get("executable"),
+                "days_to_settle": it.get("days_to_settle"),
+            }
+        )
+    return _attach_access_note(
+        {
+            "summary": data.get("summary"),
+            "returned": len(items),
+            "items": items,
+        }
+    )
+
+
+@mcp.tool()
+async def get_us_4venue_status() -> str:
+    """Check live feed health and market counts for Kalshi, Polymarket US, Novig, and Crypto.com CDNA."""
+    data = await _client.aget_us_v2_status()
+    return json.dumps(data, indent=2)
 
 
 @mcp.tool()

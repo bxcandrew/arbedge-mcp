@@ -23,6 +23,20 @@ def main(argv: list[str] | None = None) -> int:
     us_p.add_argument("--positive-only", action="store_true")
     us_p.add_argument("--limit", type=int, default=15)
 
+    us4_p = sub.add_parser(
+        "us4",
+        help="Scan live 4-venue CFTC US feed (Kalshi, Polymarket US, Novig, Crypto.com CDNA)",
+    )
+    us4_p.add_argument("--category", default=None)
+    us4_p.add_argument(
+        "--venue",
+        choices=("kalshi", "polymarket_us", "novig", "cdna"),
+        default=None,
+    )
+    us4_p.add_argument("--tier", choices=("api_std", "api_promo", "retail"), default="api_std")
+    us4_p.add_argument("--positive-only", action="store_true")
+    us4_p.add_argument("--limit", type=int, default=15)
+
     gl_p = sub.add_parser("global", help="Scan live Kalshi <-> Global Polymarket spreads")
     gl_p.add_argument("--sport", default=None)
     gl_p.add_argument("--limit", type=int, default=10)
@@ -74,6 +88,34 @@ def main(argv: list[str] | None = None) -> int:
             )
         if not client.api_key:
             print(f"\nTip: Unlock 250-2,500 pairs & CSV exports free at {SIGNUP_URL}")
+        return 0
+
+    if args.cmd == "us4":
+        data = client.get_us_v2_spreads(
+            category=args.category,
+            venue=args.venue,
+            fee_tier=args.tier,
+            only_positive=args.positive_only,
+            limit=args.limit,
+        )
+        summary = data.get("summary") or {}
+        print(
+            f"ArbEdge 4-Venue CFTC US Feed: {summary.get('total_markets', 0)} canonical markets "
+            f"({summary.get('multi_venue_3plus_count', 0)} with 3+ venues)"
+        )
+        for it in data.get("items") or []:
+            venues = ",".join(it.get("venues_quoted") or [])
+            best_arb = it.get("best_arb") or {}
+            net = best_arb.get("net_edge_cents")
+            net_str = f"{float(net):+.2f}c" if net is not None else "n/a"
+            savings = float(it.get("best_exec_savings_cents") or 0.0)
+            print(
+                f"  [{str(it.get('category', '')).upper():6s}] ({venues}) | "
+                f"net={net_str} | best_exec={savings:.2f}c | "
+                f"{str(it.get('event_title', ''))[:52]}"
+            )
+        if not client.api_key:
+            print(f"\nTip: Unlock full 4-venue US catalog & CSV exports free at {SIGNUP_URL}")
         return 0
 
     if args.cmd == "global":

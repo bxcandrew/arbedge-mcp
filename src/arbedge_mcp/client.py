@@ -38,7 +38,7 @@ class ArbEdgeClient:
     def _headers(self) -> dict[str, str]:
         headers = {
             "Accept": "application/json",
-            "User-Agent": "arbedge-mcp/0.1.0",
+            "User-Agent": "arbedge-mcp/0.2.0",
         }
         if self.api_key:
             headers["X-API-Key"] = self.api_key
@@ -79,6 +79,31 @@ class ArbEdgeClient:
                 "limit": limit,
             },
         )
+
+    async def aget_us_v2_spreads(
+        self,
+        *,
+        category: str | None = None,
+        fee_tier: str = "api_std",
+        venue: str | None = None,
+        only_positive: bool = False,
+        limit: int = 25,
+    ) -> dict[str, Any]:
+        """Fetch live 4-venue CFTC US spreads (Kalshi, Polymarket US, Novig, Crypto.com CDNA)."""
+        return await self._aget(
+            "/api/v2/us-feed/spreads",
+            {
+                "category": category,
+                "fee_tier": fee_tier,
+                "venue": venue,
+                "only_positive": str(only_positive).lower(),
+                "limit": limit,
+            },
+        )
+
+    async def aget_us_v2_status(self) -> dict[str, Any]:
+        """Fetch live 4-venue CFTC US venue health and market cache counts."""
+        return await self._aget("/api/v2/us-feed/status")
 
     async def aget_global_spreads(
         self,
@@ -142,6 +167,31 @@ class ArbEdgeClient:
                 "limit": limit,
             },
         )
+
+    def get_us_v2_spreads(
+        self,
+        *,
+        category: str | None = None,
+        fee_tier: str = "api_std",
+        venue: str | None = None,
+        only_positive: bool = False,
+        limit: int = 25,
+    ) -> dict[str, Any]:
+        """Sync fetch for live 4-venue CFTC US spreads (Kalshi, Poly US, Novig, CDNA)."""
+        return self._get(
+            "/api/v2/us-feed/spreads",
+            {
+                "category": category,
+                "fee_tier": fee_tier,
+                "venue": venue,
+                "only_positive": str(only_positive).lower(),
+                "limit": limit,
+            },
+        )
+
+    def get_us_v2_status(self) -> dict[str, Any]:
+        """Sync fetch for live 4-venue CFTC US venue health and market counts."""
+        return self._get("/api/v2/us-feed/status")
 
     def get_global_spreads(
         self,

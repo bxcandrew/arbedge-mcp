@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "arbedge-mcp"
-version = "0.1.0"
-description = "Official MCP server, CLI, and Python SDK for Kalshi <-> Polymarket US (CFTC) & Global prediction-market arbitrage, fee math, whale flow, and SHA-256 rule verification via ArbEdge."
+version = "0.2.0"
+description = "Official MCP server, CLI, and Python SDK for 4-venue CFTC US (Kalshi, Polymarket US, Novig, Crypto.com CDNA) & Global prediction-market arbitrage, exact fee math, whale flow, and SHA-256 rule verification via ArbEdge."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
@@ -16,6 +16,9 @@ keywords = [
     "kalshi",
     "polymarket",
     "polymarket-us",
+    "novig",
+    "crypto-com",
+    "cdna",
     "prediction-markets",
     "arbitrage",
     "mcp",
